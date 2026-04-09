@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصرف المستشار — نظام إدارة الإجازات</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #0d1f3c;
+  --navy3: #132a52;
+  --gold: #c9a84c;
+  --gold-l: #e8c97a;
+  --gold-d: #a07a2a;
+  --gold-pale: rgba(201,168,76,0.08);
+  --gold-border: rgba(201,168,76,0.2);
+  --text: #e8e4d8;
+  --muted: rgba(232,228,216,0.45);
+  --card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+  --green: #3ecf8e;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BACKGROUND PATTERN */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(201,168,76,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgba(10,22,40,0.8) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 260px;
+  background: rgba(13,31,60,0.95);
+  border-left: 1px solid var(--gold-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  backdrop-filter: blur(20px);
+}
+.sb-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--gold-border);
+  background: linear-gradient(160deg, rgba(201,168,76,0.1), transparent);
+}
+.sb-logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-d));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 12px;
+  box-shadow: 0 4px 20px rgba(201,168,76,0.35);
+}
+.sb-title { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--gold-l); font-weight: 700; }
+.sb-sub { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: 0.5px; }
+
+.sb-user {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-av {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #1e4d8c, #0a2d6e);
+  border: 2px solid var(--gold-border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--gold-l);
+  flex-shrink: 0;
+}
+.user-info .uname { font-size: 13px; font-weight: 600; }
+.user-info .urole { font-size: 10px; color: var(--muted); }
+
+.nav-group { padding: 14px 12px 6px; }
+.nav-lbl { font-size: 10px; color: var(--muted); letter-spacing: 2px; padding: 0 8px; margin-bottom: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--muted); transition: all 0.2s;
+  border: 1px solid transparent; margin-bottom: 2px;
+}
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.06));
+  color: var(--gold-l);
+  border-color: var(--gold-border);
+}
+.nav-icon { font-size: 15px; width: 22px; text-align: center; }
+.nav-badge {
+  margin-right: auto;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 8px;
+}
+
+.sb-balances { padding: 14px 16px; border-top: 1px solid var(--border); margin-top: auto; }
+.bal-title { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; margin-bottom: 10px; }
+.bal-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.bal-label { font-size: 11px; color: var(--muted); }
+.bal-val { font-size: 13px; font-weight: 700; }
+.bal-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+.bal-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* ===== MAIN ===== */
+.main { flex: 1; padding: 28px 24px; overflow-x: hidden; }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 26px; flex-wrap: wrap; gap: 12px;
+}
+.page-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold-l); }
+.page-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.date-badge {
+  font-size: 12px; color: var(--gold);
+  background: var(--gold-pale);
+  border: 1px solid var(--gold-border);
+  padding: 6px 14px; border-radius: 20px;
+}
+
+/* PANELS */
+.panel { display: none; animation: fadeUp 0.3s ease; }
+.panel.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 14px;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+  cursor: default;
+}
+.stat-card:hover { transform: translateY(-2px); border-color: var(--gold-border); }
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 3px; height: 100%;
+  border-radius: 0 14px 14px 0;
+}
+.sc1::before { background: var(--gold); }
+.sc2::before { background: var(--green); }
+.sc3::before { background: var(--red); }
+.sc4::before { background: var(--blue); }
+.stat-icon { font-size: 20px; margin-bottom: 8px; }
+.stat-num { font-size: 28px; font-weight: 700; margin-bottom: 2px; }
+.sc1 .stat-num { color: var(--gold-l); }
+.sc2 .stat-num { color: var(--green); }
+.sc3 .stat-num { color: var(--red); }
+.sc4 .stat-num { color: var(--blue); }
+.stat-lbl { font-size: 11px; color: var(--muted); }
+
+/* CARD */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card-title span { color: var(--gold-l); }
+
+/* BUTTONS */
+.btn {
+  padding: 9px 18px; border-radius: 10px; border: none;
+  cursor: pointer; font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 13px; font-weight: 600; transition: all 0.2s;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-d));
+  color: var(--navy); box-shadow: 0 3px 14px rgba(201,168,76,0.35);
+}
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 5px 20px rgba(201,168,76,0.45); }
+.btn-outline {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { background: rgba(255,255,255,0.06); }
+.btn-green { background: rgba(62,207,142,0.15); color: var(--green); border: 1px solid rgba(62,207,142,0.25); }
+.btn-red { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.btn-sm { padding: 5px 12px; font-size: 11px; border-radius: 8px; }
+
+/* TABLE */
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: rgba(201,168,76,0.06); }
+th { padding: 10px 13px; text-align: right; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 13px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BADGES */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.b-annual { background: rgba(201,168,76,0.15); color: var(--gold-l); border: 1px solid var(--gold-border); }
+.b-sick { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.b-emergency { background: rgba(251,191,36,0.12); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+.b-pending { background: rgba(96,165,250,0.12); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+.b-approved { background: rgba(62,207,142,0.12); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+.b-rejected { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.15); }
+.b-unpaid { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+
+/* FORMS */
+input, select, textarea {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 13px;
+  padding: 10px 13px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: rgba(201,168,76,0.5); }
+select option { background: var(--navy2); }
+label { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: block; }
+.fg { margin-bottom: 13px; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.frow3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* MODAL */
+.mo {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000; display: none;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.mo.open { display: flex; }
+.md {
+  background: var(--navy2);
+  border: 1px solid var(--gold-border);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%; max-width: 540px;
+  max-height: 90vh; overflow-y: auto;
+  animation: mIn 0.3s ease;
+}
+@keyframes mIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+.md-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold-l); margin-bottom: 20px; }
+.md-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: linear-gradient(135deg, var(--navy3), var(--navy2));
+  border: 1px solid var(--gold-border);
+  color: var(--gold-l);
+  padding: 12px 24px; border-radius: 30px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  z-index: 2000; transition: transform 0.3s;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* LEAVE CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-head { text-align: center; font-size: 10px; color: var(--muted); padding: 6px 0; font-weight: 600; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; border-radius: 8px; cursor: pointer;
+  transition: all 0.15s; position: relative;
+}
+.cal-day:hover { background: rgba(201,168,76,0.1); }
+.cal-day.today { background: rgba(201,168,76,0.15); color: var(--gold-l); font-weight: 700; border: 1px solid var(--gold-border); }
+.cal-day.has-leave::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; }
+.cal-day.annual::after { background: var(--gold); }
+.cal-day.sick::after { background: var(--red); }
+.cal-day.emergency::after { background: var(--amber); }
+.cal-day.empty { cursor: default; }
+.cal-month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-month-title { font-size: 14px; font-weight: 700; color: var(--gold-l); }
+.cal-nav-btn { background: var(--gold-pale); border: 1px solid var(--gold-border); color: var(--gold-l); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+.cal-nav-btn:hover { background: rgba(201,168,76,0.15); }
+
+/* PROGRESS RING */
+.progress-ring-wrap { display: flex; flex-direction: column; align-items: center; }
+.ring-label { font-size: 10px; color: var(--muted); margin-top: 6px; text-align: center; }
+.ring-val { font-size: 18px; font-weight: 800; }
+
+/* EMPLOYEE CARD */
+.emp-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 12px; margin-bottom: 8px;
+  transition: all 0.2s; cursor: pointer;
+}
+.emp-card:hover { border-color: var(--gold-border); background: var(--gold-pale); }
+.emp-av {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700;
+  flex-shrink: 0;
+}
+.emp-name { font-size: 13px; font-weight: 600; }
+.emp-dept { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* TIMELINE */
+.timeline { position: relative; padding-right: 20px; }
+.timeline::before { content: ''; position: absolute; right: 7px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.tl-item { position: relative; margin-bottom: 16px; padding-right: 20px; }
+.tl-dot { position: absolute; right: -13px; top: 4px; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tl-date { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+.tl-text { font-size: 12px; }
+
+/* QUOTA BARS */
+.quota-wrap { display: flex; flex-direction: column; gap: 12px; }
+.quota-item {}
+.quota-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.quota-name { font-size: 12px; font-weight: 600; }
+.quota-nums { font-size: 11px; color: var(--muted); }
+.quota-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+.quota-fill { height: 100%; border-radius: 6px; transition: width 0.7s ease; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-icon { font-size: 44px; margin-bottom: 12px; opacity: 0.5; }
+
+/* ALERT CARD */
+.alert-card {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px; margin-bottom: 10px;
+}
+.alert-gold { background: rgba(201,168,76,0.08); border: 1px solid var(--gold-border); }
+.alert-red { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.18); }
+.alert-green { background: rgba(62,207,142,0.07); border: 1px solid rgba(62,207,142,0.18); }
+
+/* LOADING */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999; flex-direction: column; gap: 16px;
+}
+.spin { width: 44px; height: 44px; border: 3px solid rgba(201,168,76,0.15); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .wrap { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .frow, .frow3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spin"></div>
+  <div style="font-size:13px;color:var(--muted)">جاري تحميل النظام...</div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🏦</div>
+    <div class="sb-title">مصرف المستشار</div>
+    <div class="sb-sub">نظام إدارة الإجازات</div>
+  </div>
+
+  <div class="sb-user">
+    <div class="user-av" id="sb-av">م</div>
+    <div class="user-info">
+      <div class="uname" id="sb-uname">الموظف الحالي</div>
+      <div class="urole" id="sb-urole">موظف</div>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-lbl">القائمة الرئيسية</div>
+    <div class="nav-item active" onclick="SP('dash',this)"><span class="nav-icon">🏠</span> لوحة التحكم</div>
+    <div class="nav-item" onclick="SP('my-leaves',this)"><span class="nav-icon">📋</span> إجازاتي <span class="nav-badge" id="pending-badge" style="display:none">!</span></div>
+    <div class="nav-item" onclick="SP('new-leave',this)"><span class="nav-icon">➕</span> طلب إجازة جديد</div>
+    <div class="nav-item" onclick="SP('calendar',this)"><span class="nav-icon">📅</span> التقويم</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-lbl">الإدارة</div>
+    <div class="nav-item" onclick="SP('employees',this)"><span class="nav-icon">👥</span> الموظفون</div>
+    <div class="nav-item" onclick="SP('approvals',this)"><span class="nav-icon">✅</span> الموافقات <span class="nav-badge" id="approval-badge" style="display:none"></span></div>
+    <div class="nav-item" onclick="SP('reports',this)"><span class="nav-icon">📊</span> التقارير</div>
+    <div class="nav-item" onclick="SP('settings',this)"><span class="nav-icon">⚙️</span> الإعدادات</div>
+  </div>
+
+  <div class="sb-balances" id="sb-balances">
+    <div class="bal-title">رصيد الإجازات</div>
+    <div id="bal-list"></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dash">
+    <div class="page-header">
+      <div>
+        <div class="page-title">لوحة التحكم</div>
+        <div class="page-sub">مرحباً، تتبع إجازاتك وطلباتك بسهولة</div>
+      </div>
+      <div class="date-badge" id="today-dt"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card sc1"><div class="stat-icon">🏖️</div><div class="stat-num" id="s-annual">21</div><div class="stat-lbl">إجازة اعتيادية متبقية</div></div>
+      <div class="stat-card sc2"><div class="stat-icon">🏥</div><div class="stat-num" id="s-sick">14</div><div class="stat-lbl">إجازة مرضية متبقية</div></div>
+      <div class="stat-card sc3"><div class="stat-icon">⚡</div><div class="stat-num" id="s-emergency">5</div><div class="stat-lbl">إجازة طارئة متبقية</div></div>
+      <div class="stat-card sc4"><div class="stat-icon">📄</div><div class="stat-num" id="s-pending">0</div><div class="stat-lbl">طلبات قيد الانتظار</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⏳ آخر الطلبات</div>
+          <button class="btn btn-outline btn-sm" onclick="SP('my-leaves',document.querySelector('.nav-item:nth-child(2)'))">عرض الكل</button>
+        </div>
+        <div id="dash-recent"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📢 التنبيهات</div>
+        </div>
+        <div id="dash-alerts"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 استهلاك الإجازات</div>
+        </div>
+        <div class="quota-wrap" id="quota-display"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏅 سياسة المصرف</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted);line-height:1.7">
+          <div class="alert-card alert-gold"><span>🏖️</span><div><strong style="color:var(--gold-l)">الإجازة الاعتيادية:</strong> 30 يوماً سنوياً قابلة للترحيل حتى 15 يوم</div></div>
+          <div class="alert-card alert-red"><span>🏥</span><div><strong style="color:var(--red)">الإجازة المرضية:</strong> 30 يوماً بنصف راتب بعد 15 يوم بدون راتب</div></div>
+          <div class="alert-card" style="background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2)"><span>⚡</span><div><strong style="color:var(--amber)">الإجازة الطارئة:</strong> 10 أيام سنوياً غير قابلة للترحيل</div></div>
+          <div class="alert-card" style="background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2)"><span>💼</span><div><strong style="color:var(--purple)">إجازة بدون راتب:</strong> بعد استنفاد الرصيد باذن المدير</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY LEAVES -->
+  <div class="panel" id="panel-my-leaves">
+    <div class="page-header">
+      <div>
+        <div class="page-title">إجازاتي</div>
+        <div class="page-sub">سجل طلبات الإجازة الخاصة بك</div>
+      </div>
+      <button class="btn btn-gold" onclick="SP('new-leave',document.querySelectorAll('.nav-item')[2])">➕ طلب جديد</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 جميع الطلبات</div>
+        <select id="filter-type" onchange="renderMyLeaves()" style="width:auto;font-size:12px;padding:6px 10px">
+          <option value="all">جميع الأنواع</option>
+          <option value="اعتيادية">اعتيادية</option>
+          <option value="مرضية">مرضية</option>
+          <option value="طارئة">طارئة</option>
+          <option value="زمنية">زمنية</option>
+          <option value="بدون راتب">بدون راتب</option>
+        </select>
+      </div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>النوع</th><th>من</th><th>إلى</th><th>الأيام</th><th>السبب</th><th>الحالة</th><th>إجراء</th>
+        </tr></thead>
+        <tbody id="my-leaves-tb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- NEW LEAVE -->
+  <div class="panel" id="panel-new-leave">
+    <div class="page-header">
+      <div>
+        <div class="page-title">طلب إجازة جديد</div>
+        <div class="page-sub">أكمل البيانات لتقديم طلبك</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:18px">📝 بيانات الطلب</div>
+
+        <div class="fg">
+          <label>الموظف</label>
+          <select id="nl-emp">
+            <option value="">اختر موظفاً</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label>نوع الإجازة</label>
+          <select id="nl-type" onchange="updateLeaveInfo()">
+            <option value="اعتيادية">🏖️ اعتيادية</option>
+            <option value="مرضية">🏥 مرضية</option>
+            <option value="طارئة">⚡ طارئة</option>
+            <option value="زمنية">⏱️ زمنية (ساعات)</option>
+            <option value="بدون راتب">💼 بدون راتب</option>
+            <option value="أمومة">🤱 أمومة / أبوة</option>
+          </select>
+        </div>
+
+        <div id="time-fields" style="display:none">
+          <div class="frow">
+            <div class="fg"><label>وقت البداية</label><input type="time" id="nl-tstart" value="09:00"></div>
+            <div class="fg"><label>وقت النهاية</label><input type="time" id="nl-tend" value="13:00"></div>
+          </div>
+          <div class="fg"><label>تاريخ الإجازة الزمنية</label><input type="date" id="nl-tdate"></div>
+        </div>
+
+        <div id="date-fields">
+          <div class="frow">
+            <div class="fg"><label>من تاريخ</label><input type="date" id="nl-from"></div>
+            <div class="fg"><label>إلى تاريخ</label><input type="date" id="nl-to"></div>
+          </div>
+        </div>
+
+        <div class="fg" id="sick-docs" style="display:none">
+          <label>🏥 ملاحظة طبية</label>
+          <input type="text" id="nl-doctor" placeholder="اسم الطبيب / المستشفى">
+        </div>
+
+        <div class="fg">
+          <label>سبب الإجازة</label>
+          <textarea id="nl-reason" rows="3" placeholder="اذكر سبب الإجازة بشكل مختصر..."></textarea>
+        </div>
+
+        <div class="fg">
+          <label>بديل أثناء الغياب (اختياري)</label>
+          <select id="nl-sub"><option value="">لا يوجد</option></select>
+        </div>
+
+        <div id="nl-info" style="display:none;margin-bottom:13px;padding:12px;background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:10px;font-size:12px;color:var(--gold-l)"></div>
+
+        <div class="md-foot" style="justify-content:flex-start;margin-top:0">
+          <button class="btn btn-gold" onclick="submitLeave()">📤 تقديم الطلب</button>
+          <button class="btn btn-outline" onclick="clearNewLeave()">مسح</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">💡 رصيدك الحالي</div>
+          <div id="nl-balance-display"></div>
+        </div>
+        <div class="card" style="margin-top:0">
+          <div class="card-title" style="margin-bottom:14px">📌 تذكير</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.8">
+            • الإجازة الزمنية تُحسب من رصيد الاعتيادية<br>
+            • الإجازة المرضية تتطلب شهادة طبية<br>
+            • الطارئة لظروف استثنائية فقط<br>
+            • يُحتسب الجمعة والسبت إجازة رسمية<br>
+            • الطلب يحتاج موافقة المدير المباشر
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="panel" id="panel-calendar">
+    <div class="page-header">
+      <div>
+        <div class="page-title">تقويم الإجازات</div>
+        <div class="page-sub">عرض إجازات الفريق للشهر الحالي</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="cal-month-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">→</button>
+          <div class="cal-month-title" id="cal-title"></div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">←</button>
+        </div>
+        <div class="cal-grid" id="cal-days-head"></div>
+        <div class="cal-grid" id="cal-days" style="margin-top:4px"></div>
+        <div style="display:flex;gap:14px;margin-top:14px;font-size:11px;flex-wrap:wrap">
+          <span>🟡 اعتيادية</span>
+          <span style="color:var(--red)">🔴 مرضية</span>
+          <span style="color:var(--amber)">🟠 طارئة</span>
+          <span style="color:var(--blue)">🔵 زمنية</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">📅 إجازات هذا الشهر</div>
+        <div id="cal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEES -->
+  <div class="panel" id="panel-employees">
+    <div class="page-header">
+      <div>
+        <div class="page-title">الموظفون</div>
+        <div class="page-sub">إدارة بيانات الموظفين والأرصدة</div>
+      </div>
+      <button class="btn btn-gold" onclick="openModal('m-emp')">➕ إضافة موظف</button>
+    </div>
+    <div class="card">
+      <div class="tw"><table>
+        <thead><tr>
+          <th>الموظف</th><th>القسم</th><th>الوظيفة</th><th>اعتيادية</th><th>مرضية</th><th>طارئة</th><th>الحالة</th><th></th>
+        </tr></thead>
+        <tbody id="emp-tb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- APPROVALS -->
+  <div class="panel" id="panel-approvals">
+    <div class="page-header">
+      <div>
+        <div class="page-title">الموافقات</div>
+        <div class="page-sub">مراجعة طلبات الإجازة المعلقة</div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="approvals-list"></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="panel" id="panel-reports">
+    <div class="page-header">
+      <div>
+        <div class="page-title">التقارير والإحصاءات</div>
+        <div class="page-sub">تحليل شامل لبيانات الإجازات</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px" id="report-stats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">📊 توزيع أنواع الإجازات</div>
+        <div id="report-dist"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">👤 إجازات حسب الموظف</div>
+        <div id="report-emp"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="panel" id="panel-settings">
+    <div class="page-header">
+      <div>
+        <div class="page-title">الإعدادات</div>
+        <div class="page-sub">ضبط سياسات الإجازات</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:18px">📋 الحصص السنوية</div>
+        <div class="fg"><label>الإجازة الاعتيادية (أيام/سنة)</label><input type="number" id="set-annual" value="30" min="1" max="60"></div>
+        <div class="fg"><label>الإجازة المرضية (أيام/سنة)</label><input type="number" id="set-sick" value="30" min="1" max="90"></div>
+        <div class="fg"><label>الإجازة الطارئة (أيام/سنة)</label><input type="number" id="set-emergency" value="10" min="1" max="20"></div>
+        <div class="fg"><label>الحد الأقصى لترحيل الاعتيادية (أيام)</label><input type="number" id="set-carry" value="15" min="0" max="30"></div>
+        <button class="btn btn-gold" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:18px">🗃️ إدارة البيانات</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8">
+          البيانات محفوظة في المتصفح. يمكنك تصدير نسخة احتياطية.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-outline" onclick="exportData()">📤 تصدير البيانات (JSON)</button>
+          <label class="btn btn-outline" style="cursor:pointer;text-align:center;padding:9px 18px">
+            📥 استيراد بيانات
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+          </label>
+          <button class="btn btn-red btn-sm" onclick="if(confirm('حذف جميع البيانات؟'))clearAll()">🗑️ مسح جميع البيانات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="m-emp">
+  <div class="md">
+    <div class="md-title">👤 إضافة موظف جديد</div>
+    <div class="frow">
+      <div class="fg"><label>الاسم الكامل *</label><input id="em-name" placeholder="اسم الموظف"></div>
+      <div class="fg"><label>رقم الموظف</label><input id="em-id" placeholder="مثال: EMP-001"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>القسم</label>
+        <select id="em-dept">
+          <option>الائتمان</option><option>الخزينة</option><option>المخاطر</option>
+          <option>الامتثال</option><option>تقنية المعلومات</option><option>الموارد البشرية</option>
+          <option>العمليات</option><option>التدقيق الداخلي</option><option>الإدارة العليا</option>
+        </select>
+      </div>
+      <div class="fg"><label>الوظيفة</label><input id="em-role" placeholder="مثال: محلل ائتمان"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>رصيد اعتيادية</label><input type="number" id="em-annual" value="30" min="0"></div>
+      <div class="fg"><label>رصيد مرضية</label><input type="number" id="em-sick" value="30" min="0"></div>
+      <div class="fg"><label>رصيد طارئة</label><input type="number" id="em-emrg" value="10" min="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>البريد الإلكتروني</label><input id="em-email" type="email" placeholder="name@almustashar.iq"></div>
+      <div class="fg"><label>تاريخ التعيين</label><input id="em-hire" type="date"></div>
+    </div>
+    <div class="md-foot">
+      <button class="btn btn-outline" onclick="closeModal('m-emp')">إلغاء</button>
+      <button class="btn btn-gold" onclick="addEmployee()">✅ إضافة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+var SKEY = 'almustashar_leaves_v1';
+var DB = {
+  employees: [],
+  leaves: [],
+  settings: { annual: 30, sick: 30, emergency: 10, carryover: 15 }
+};
+var currentEmpId = null;
+var calYear = new Date().getFullYear();
+var calMonth = new Date().getMonth();
+
+var AVATARS = [
+  ['#1e4d8c','#0a2d6e'], ['#2a6d4f','#1a4a34'], ['#6d2a4f','#4a1a34'],
+  ['#4a3a1e','#2a1e0a'], ['#1e6d6d','#0a4a4a'], ['#6d4a1e','#4a2a0a']
+];
+
+function av(n, i) {
+  var c = AVATARS[(i||0) % AVATARS.length];
+  return '<div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,'+c[0]+','+c[1]+');display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold-l);flex-shrink:0">'+(n?n[0]:'م')+'</div>';
+}
+
+// ============================================================
+// STORAGE
+// ============================================================
+function save() {
+  try { localStorage.setItem(SKEY, JSON.stringify(DB)); } catch(e){}
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(SKEY);
+    if (raw) { var p = JSON.parse(raw); DB.employees = p.employees||[]; DB.leaves = p.leaves||[]; DB.settings = Object.assign(DB.settings, p.settings||{}); }
+  } catch(e){}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function initApp() {
+  load();
+  if (!DB.employees.length) seedData();
+  currentEmpId = DB.employees.length ? DB.employees[0].id : null;
+
+  var now = new Date();
+  document.getElementById('today-dt').textContent = now.toLocaleDateString('ar-IQ', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  var todayStr = now.toISOString().split('T')[0];
+  ['nl-from','nl-to','nl-tdate'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=todayStr; });
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  renderAll();
+}
+
+function seedData() {
+  var emps = [
+    { id: uid(), name: 'أحمد محمد الخزاعي', eid: 'EMP-001', dept: 'الائتمان', role: 'مدير ائتمان', annual: 30, sick: 30, emergency: 10, email: 'a.khazai@almustashar.iq', hire: '2018-03-15' },
+    { id: uid(), name: 'سارة علي الربيعي',  eid: 'EMP-002', dept: 'الامتثال', role: 'محللة امتثال', annual: 22, sick: 28, emergency: 8,  email: 's.rubaie@almustashar.iq', hire: '2020-07-01' },
+    { id: uid(), name: 'محمد حسن النجار',   eid: 'EMP-003', dept: 'تقنية المعلومات', role: 'مطور أنظمة', annual: 25, sick: 30, emergency: 10, email: 'm.najjar@almustashar.iq', hire: '2019-11-20' },
+    { id: uid(), name: 'نور عبدالله السامر',eid: 'EMP-004', dept: 'الخزينة', role: 'أمين صندوق', annual: 18, sick: 25, emergency: 7,  email: 'n.samer@almustashar.iq', hire: '2021-01-10' },
+    { id: uid(), name: 'علي كريم الشمري',   eid: 'EMP-005', dept: 'المخاطر', role: 'محلل مخاطر', annual: 30, sick: 30, emergency: 10, email: 'a.shamri@almustashar.iq', hire: '2017-06-05' },
+  ];
+  DB.employees = emps;
+
+  var now = new Date();
+  var y = now.getFullYear();
+  var leaves = [
+    { id: uid(), eid: emps[0].id, type: 'اعتيادية', from: y+'-01-15', to: y+'-01-20', days: 6, reason: 'سفر عائلي', status: 'موافق', time: null },
+    { id: uid(), eid: emps[1].id, type: 'مرضية',    from: y+'-02-05', to: y+'-02-07', days: 3, reason: 'التهاب حاد', status: 'موافق', time: null },
+    { id: uid(), eid: emps[2].id, type: 'طارئة',    from: y+'-03-10', to: y+'-03-10', days: 1, reason: 'ظرف عائلي طارئ', status: 'موافق', time: null },
+    { id: uid(), eid: emps[0].id, type: 'زمنية',    from: y+'-04-02', to: y+'-04-02', days: 0, reason: 'موعد شخصي', status: 'موافق', time: { start:'09:00', end:'12:00', hours: 3 } },
+    { id: uid(), eid: emps[3].id, type: 'اعتيادية', from: y+'-05-20', to: y+'-05-25', days: 6, reason: 'إجازة صيفية', status: 'معلق', time: null },
+    { id: uid(), eid: emps[4].id, type: 'مرضية',    from: y+'-04-01', to: y+'-04-03', days: 3, reason: 'كسر في اليد', status: 'معلق', time: null },
+  ];
+  DB.leaves = leaves;
+  save();
+}
+
+function uid() { return Date.now() + Math.floor(Math.random()*99999); }
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  updateSidebar();
+  renderDash();
+  renderMyLeaves();
+  renderEmployees();
+  renderApprovals();
+  renderCalendar();
+  renderReports();
+  fillEmployeeSelects();
+  updateLeaveInfo();
+  renderBalanceSidebar();
+}
+
+function updateSidebar() {
+  var emp = currentEmpId ? DB.employees.find(function(e){ return e.id===currentEmpId; }) : null;
+  if (emp) {
+    document.getElementById('sb-av').textContent = emp.name[0];
+    document.getElementById('sb-uname').textContent = emp.name;
+    document.getElementById('sb-urole').textContent = emp.role || 'موظف';
+  }
+  var pending = DB.leaves.filter(function(l){ return l.status==='معلق'; }).length;
+  var pb = document.getElementById('pending-badge');
+  pb.style.display = pending ? 'inline' : 'none';
+  var ab = document.getElementById('approval-badge');
+  ab.textContent = pending;
+  ab.style.display = pending ? 'inline' : 'none';
+}
+
+function renderBalanceSidebar() {
+  var emp = currentEmpId ? DB.employees.find(function(e){ return e.id===currentEmpId; }) : null;
+  if (!emp) return;
+  var el = document.getElementById('bal-list');
+  var types = [
+    { key: 'annual', label: 'اعتيادية', max: DB.settings.annual, color: 'var(--gold)' },
+    { key: 'sick',   label: 'مرضية',    max: DB.settings.sick,   color: 'var(--red)' },
+    { key: 'emergency', label: 'طارئة', max: DB.settings.emergency, color: 'var(--amber)' },
+  ];
+  el.innerHTML = types.map(function(t) {
+    var val = emp[t.key] || 0;
+    var pct = Math.round((val / t.max) * 100);
+    return '<div class="bal-row"><div><div class="bal-label">'+t.label+'</div><div class="bal-bar" style="width:120px"><div class="bal-fill" style="width:'+pct+'%;background:'+t.color+'"></div></div></div><div class="bal-val" style="color:'+t.color+'">'+val+'</div></div>';
+  }).join('');
+}
+
+function renderDash() {
+  var emp = currentEmpId ? DB.employees.find(function(e){ return e.id===currentEmpId; }) : null;
+  if (!emp) return;
+
+  document.getElementById('s-annual').textContent = emp.annual || 0;
+  document.getElementById('s-sick').textContent = emp.sick || 0;
+  document.getElementById('s-emergency').textContent = emp.emergency || 0;
+  var pend = DB.leaves.filter(function(l){ return l.eid===emp.id && l.status==='معلق'; }).length;
+  document.getElementById('s-pending').textContent = pend;
+
+  // Recent
+  var myLeaves = DB.leaves.filter(function(l){ return l.eid===emp.id; }).slice(-5).reverse();
+  var recEl = document.getElementById('dash-recent');
+  if (!myLeaves.length) {
+    recEl.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>لا توجد طلبات بعد</p></div>';
+  } else {
+    recEl.innerHTML = myLeaves.map(function(l) {
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">'+
+        typeBadge(l.type)+'<div style="flex:1"><div style="font-size:13px">'+l.reason+'</div><div style="font-size:11px;color:var(--muted)">'+l.from+(l.to!==l.from?' → '+l.to:'')+'</div></div>'+
+        statusBadge(l.status)+'</div>';
+    }).join('');
+  }
+
+  // Alerts
+  var alerts = [];
+  if (emp.annual < 5) alerts.push({ cls:'alert-red', icon:'⚠️', msg:'رصيدك من الإجازة الاعتيادية منخفض جداً ('+emp.annual+' أيام)' });
+  if (emp.sick < 5)  alerts.push({ cls:'alert-red', icon:'🏥', msg:'رصيدك من الإجازة المرضية منخفض ('+emp.sick+' أيام)' });
+  if (pend > 0)      alerts.push({ cls:'alert-gold', icon:'⏳', msg: pend + ' طلب إجازة بانتظار الموافقة' });
+  if (!alerts.length) alerts.push({ cls:'alert-green', icon:'✅', msg:'لا توجد تنبيهات حالية. كل شيء على ما يرام!' });
+
+  document.getElementById('dash-alerts').innerHTML = alerts.map(function(a) {
+    return '<div class="alert-card '+a.cls+'"><span>'+a.icon+'</span><div style="font-size:12px">'+a.msg+'</div></div>';
+  }).join('');
+
+  // Quota bars
+  var max = DB.settings;
+  var qEl = document.getElementById('quota-display');
+  qEl.innerHTML = [
+    { label: '🏖️ اعتيادية', used: max.annual - emp.annual, max: max.annual, color: 'var(--gold)' },
+    { label: '🏥 مرضية',    used: max.sick - emp.sick,       max: max.sick,  color: 'var(--red)' },
+    { label: '⚡ طارئة',    used: max.emergency - emp.emergency, max: max.emergency, color: 'var(--amber)' },
+  ].map(function(q) {
+    var pct = q.max > 0 ? Math.round((q.used/q.max)*100) : 0;
+    return '<div class="quota-item"><div class="quota-top"><span class="quota-name">'+q.label+'</span><span class="quota-nums">'+q.used+' / '+q.max+'</span></div><div class="quota-bar"><div class="quota-fill" style="width:'+pct+'%;background:'+q.color+'"></div></div></div>';
+  }).join('');
+}
+
+function renderMyLeaves() {
+  var emp = currentEmpId ? DB.employees.find(function(e){ return e.id===currentEmpId; }) : null;
+  var tb = document.getElementById('my-leaves-tb');
+  var filt = document.getElementById('filter-type') ? document.getElementById('filter-type').value : 'all';
+  var list = DB.leaves.filter(function(l){ return !emp || l.eid===emp.id; });
+  if (filt !== 'all') list = list.filter(function(l){ return l.type===filt; });
+  list = [].concat(list).reverse();
+
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><p>لا توجد طلبات</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(function(l) {
+    var timeStr = l.time ? l.time.start+' - '+l.time.end+' ('+l.time.hours+'س)' : l.days + ' يوم';
+    return '<tr><td>'+typeBadge(l.type)+'</td><td style="font-size:12px">'+l.from+'</td><td style="font-size:12px">'+l.to+'</td>'+
+      '<td style="font-size:12px;color:var(--muted)">'+timeStr+'</td>'+
+      '<td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+l.reason+'</td>'+
+      '<td>'+statusBadge(l.status)+'</td>'+
+      '<td>'+(l.status==='معلق'?'<button class="btn btn-red btn-sm" onclick="cancelLeave('+l.id+')">إلغاء</button>':'')+'</td></tr>';
+  }).join('');
+}
+
+function renderEmployees() {
+  var tb = document.getElementById('emp-tb');
+  if (!DB.employees.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-icon">👥</div><p>لا يوجد موظفون</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML = DB.employees.map(function(e, i) {
+    var active = DB.leaves.some(function(l){ return l.eid===e.id && l.status==='موافق' && l.from<=today() && l.to>=today(); });
+    return '<tr><td><div style="display:flex;align-items:center;gap:10px">'+av(e.name,i)+'<div><div style="font-weight:600;font-size:13px">'+e.name+'</div><div style="font-size:11px;color:var(--muted)">'+e.eid+'</div></div></div></td>'+
+      '<td style="font-size:12px">'+e.dept+'</td><td style="font-size:12px">'+e.role+'</td>'+
+      '<td><span style="color:var(--gold-l);font-weight:700">'+e.annual+'</span></td>'+
+      '<td><span style="color:var(--red);font-weight:700">'+e.sick+'</span></td>'+
+      '<td><span style="color:var(--amber);font-weight:700">'+e.emergency+'</span></td>'+
+      '<td>'+(active?'<span class="badge b-sick">في إجازة</span>':'<span class="badge b-approved">حاضر</span>')+'</td>'+
+      '<td><button class="btn btn-outline btn-sm" onclick="switchEmployee(\''+e.id+'\')">تبديل</button>'+
+      '<button class="btn btn-red btn-sm" style="margin-right:4px" onclick="delEmployee(\''+e.id+'\')">🗑️</button></td></tr>';
+  }).join('');
+}
+
+function renderApprovals() {
+  var el = document.getElementById('approvals-list');
+  var pending = DB.leaves.filter(function(l){ return l.status==='معلق'; });
+  if (!pending.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div><p>لا توجد طلبات معلقة</p></div>';
+    return;
+  }
+  el.innerHTML = pending.map(function(l) {
+    var emp = DB.employees.find(function(e){ return e.id===l.eid; });
+    var ename = emp ? emp.name : '—';
+    var edept = emp ? emp.dept : '';
+    var timeStr = l.time ? '('+l.time.hours+' ساعات)' : l.days+' أيام';
+    return '<div style="display:flex;align-items:center;gap:14px;padding:14px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;flex-wrap:wrap;">'+
+      '<div style="flex:1;min-width:200px">'+
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+          '<strong style="font-size:14px">'+ename+'</strong>'+
+          '<span style="font-size:11px;color:var(--muted)">• '+edept+'</span>'+
+        '</div>'+
+        typeBadge(l.type)+
+        '<span style="font-size:12px;color:var(--muted);margin-right:8px">'+l.from+' → '+l.to+' | '+timeStr+'</span>'+
+        '<div style="font-size:12px;color:var(--muted);margin-top:5px">السبب: '+l.reason+'</div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px">'+
+        '<button class="btn btn-green" onclick="approveLeave('+l.id+')">✅ موافقة</button>'+
+        '<button class="btn btn-red"   onclick="rejectLeave('+l.id+')">❌ رفض</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderCalendar() {
+  var days = ['أح','اث','ث','أر','خ','ج','س'];
+  var headEl = document.getElementById('cal-days-head');
+  headEl.innerHTML = days.map(function(d){ return '<div class="cal-head">'+d+'</div>'; }).join('');
+
+  var firstDay = new Date(calYear, calMonth, 1).getDay();
+  var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  var todayStr = today();
+
+  var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('cal-title').textContent = months[calMonth] + ' ' + calYear;
+
+  var cells = '';
+  for (var i = 0; i < firstDay; i++) cells += '<div class="cal-day empty"></div>';
+
+  for (var d = 1; d <= daysInMonth; d++) {
+    var dateStr = calYear+'-'+pad(calMonth+1)+'-'+pad(d);
+    var leavesOnDay = DB.leaves.filter(function(l){ return l.status==='موافق' && l.from<=dateStr && l.to>=dateStr; });
+    var cls = 'cal-day';
+    if (dateStr === todayStr) cls += ' today';
+    if (leavesOnDay.length) {
+      cls += ' has-leave';
+      var t = leavesOnDay[0].type;
+      if (t==='اعتيادية') cls+=' annual';
+      else if (t==='مرضية') cls+=' sick';
+      else if (t==='طارئة') cls+=' emergency';
+    }
+    cells += '<div class="'+cls+'" title="'+leavesOnDay.map(function(l){ var e=DB.employees.find(function(em){return em.id===l.eid;}); return e?e.name:''; }).join(', ')+'">'+d+'</div>';
+  }
+  document.getElementById('cal-days').innerHTML = cells;
+
+  // Month leaves list
+  var monthLeaves = DB.leaves.filter(function(l){
+    return l.status==='موافق' && (l.from.startsWith(calYear+'-'+pad(calMonth+1)) || l.to.startsWith(calYear+'-'+pad(calMonth+1)));
+  });
+  var listEl = document.getElementById('cal-list');
+  if (!monthLeaves.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><p>لا توجد إجازات هذا الشهر</p></div>';
+  } else {
+    listEl.innerHTML = monthLeaves.map(function(l) {
+      var emp = DB.employees.find(function(e){ return e.id===l.eid; });
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">'+
+        typeBadge(l.type)+
+        '<div style="flex:1"><div style="font-size:13px;font-weight:600">'+(emp?emp.name:'—')+'</div><div style="font-size:11px;color:var(--muted)">'+l.from+' → '+l.to+'</div></div>'+
+        '<span style="font-size:11px;color:var(--muted)">'+l.days+' يوم</span></div>';
+    }).join('');
+  }
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function renderReports() {
+  var allLeaves = DB.leaves.filter(function(l){ return l.status==='موافق'; });
+  var totalDays = allLeaves.reduce(function(a,l){ return a+l.days; }, 0);
+
+  var rStats = document.getElementById('report-stats');
+  rStats.innerHTML = [
+    { icon:'📄', val: DB.leaves.length, label:'إجمالي الطلبات', color:'var(--gold-l)' },
+    { icon:'✅', val: allLeaves.length,  label:'طلبات موافق عليها', color:'var(--green)' },
+    { icon:'📅', val: totalDays,         label:'مجموع أيام الإجازة', color:'var(--blue)' },
+    { icon:'⏳', val: DB.leaves.filter(function(l){return l.status==='معلق';}).length, label:'طلبات معلقة', color:'var(--amber)' },
+    { icon:'❌', val: DB.leaves.filter(function(l){return l.status==='مرفوض';}).length, label:'طلبات مرفوضة', color:'var(--red)' },
+    { icon:'👥', val: DB.employees.length, label:'الموظفون المسجلون', color:'var(--purple)' },
+  ].map(function(s){
+    return '<div class="stat-card" style="min-height:90px"><div class="stat-icon">'+s.icon+'</div><div class="stat-num" style="color:'+s.color+';font-size:22px">'+s.val+'</div><div class="stat-lbl">'+s.label+'</div></div>';
+  }).join('');
+
+  // Distribution
+  var types = ['اعتيادية','مرضية','طارئة','زمنية','بدون راتب'];
+  var colors = ['var(--gold)','var(--red)','var(--amber)','var(--blue)','var(--purple)'];
+  var max = allLeaves.length || 1;
+  document.getElementById('report-dist').innerHTML = types.map(function(t,i){
+    var count = allLeaves.filter(function(l){return l.type===t;}).length;
+    var pct = Math.round((count/max)*100);
+    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px">'+t+'</span><span style="font-size:12px;color:var(--muted)">'+count+' طلب</span></div><div class="quota-bar"><div class="quota-fill" style="width:'+pct+'%;background:'+colors[i]+'"></div></div></div>';
+  }).join('');
+
+  // Per employee
+  document.getElementById('report-emp').innerHTML = DB.employees.map(function(e,i){
+    var days = DB.leaves.filter(function(l){return l.eid===e.id&&l.status==='موافق';}).reduce(function(a,l){return a+l.days;},0);
+    var pct = Math.min(Math.round((days/30)*100),100);
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+      av(e.name,i)+
+      '<div style="flex:1"><div style="font-size:12px;font-weight:600;margin-bottom:3px">'+e.name+'</div><div class="quota-bar"><div class="quota-fill" style="width:'+pct+'%;background:var(--gold)"></div></div></div>'+
+      '<span style="font-size:12px;color:var(--muted);flex-shrink:0">'+days+' يوم</span></div>';
+  }).join('');
+}
+
+// ============================================================
+// NEW LEAVE
+// ============================================================
+function updateLeaveInfo() {
+  var type = document.getElementById('nl-type').value;
+  var timeF = document.getElementById('time-fields');
+  var dateF = document.getElementById('date-fields');
+  var sickD = document.getElementById('sick-docs');
+  var info  = document.getElementById('nl-info');
+
+  timeF.style.display = type==='زمنية' ? 'block' : 'none';
+  dateF.style.display = type==='زمنية' ? 'none' : 'block';
+  sickD.style.display = type==='مرضية' ? 'block' : 'none';
+
+  var msgs = {
+    'اعتيادية': '🏖️ تُخصم من رصيد الإجازة الاعتيادية. الحد الأقصى للمرحّل: '+DB.settings.carryover+' يوم.',
+    'مرضية':    '🏥 أول '+DB.settings.sick+' يوم براتب كامل، ما بعده بنصف راتب. يلزم شهادة طبية.',
+    'طارئة':    '⚡ للحالات الطارئة فقط. المتبقي من رصيدك يُعرض أدناه.',
+    'زمنية':    '⏱️ تُحسب بالساعات وتُخصم من الاعتيادية. كل 8 ساعات = يوم واحد.',
+    'بدون راتب':'💼 تُقدَّم بعد استنفاد كل الأرصدة. تحتاج موافقة إدارية خاصة.',
+    'أمومة':    '🤱 90 يوماً براتب كامل للأم، 14 يوماً للأب وفق نظام العمل العراقي.',
+  };
+  if (msgs[type]) { info.style.display='block'; info.textContent=msgs[type]; }
+  else info.style.display='none';
+
+  // balance display
+  var emp = currentEmpId ? DB.employees.find(function(e){ return e.id===currentEmpId; }) : null;
+  var bEl = document.getElementById('nl-balance-display');
+  if (!emp) { bEl.innerHTML='<div style="font-size:12px;color:var(--muted)">اختر موظفاً أولاً</div>'; return; }
+  bEl.innerHTML = [
+    { label:'🏖️ اعتيادية', val: emp.annual,    max: DB.settings.annual,    color:'var(--gold)' },
+    { label:'🏥 مرضية',    val: emp.sick,       max: DB.settings.sick,      color:'var(--red)' },
+    { label:'⚡ طارئة',    val: emp.emergency,  max: DB.settings.emergency, color:'var(--amber)' },
+  ].map(function(b){
+    var pct = Math.round((b.val/b.max)*100);
+    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px">'+b.label+'</span><span style="font-size:14px;font-weight:700;color:'+b.color+'">'+b.val+' / '+b.max+'</span></div><div class="quota-bar"><div class="quota-fill" style="width:'+pct+'%;background:'+b.color+'"></div></div></div>';
+  }).join('');
+}
+
+function calcDays(from, to) {
+  if (!from || !to) return 0;
+  var d1 = new Date(from), d2 = new Date(to);
+  var diff = Math.round((d2-d1)/(1000*60*60*24))+1;
+  return Math.max(diff, 0);
+}
+
+function submitLeave() {
+  var empSel = document.getElementById('nl-emp').value || currentEmpId;
+  if (!empSel) { toast('⚠️ اختر الموظف'); return; }
+  var emp = DB.employees.find(function(e){ return e.id===empSel; });
+  if (!emp) { toast('⚠️ الموظف غير موجود'); return; }
+
+  var type   = document.getElementById('nl-type').value;
+  var reason = document.getElementById('nl-reason').value.trim();
+  if (!reason) { toast('⚠️ أدخل سبب الإجازة'); return; }
+
+  if (type === 'زمنية') {
+    var tdate = document.getElementById('nl-tdate').value;
+    var tstart = document.getElementById('nl-tstart').value;
+    var tend   = document.getElementById('nl-tend').value;
+    if (!tdate || !tstart || !tend) { toast('⚠️ أكمل بيانات الإجازة الزمنية'); return; }
+    var h1 = parseInt(tstart.split(':')[0])*60+parseInt(tstart.split(':')[1]);
+    var h2 = parseInt(tend.split(':')[0])*60+parseInt(tend.split(':')[1]);
+    var hours = Math.round((h2-h1)/60);
+    if (hours <= 0) { toast('⚠️ وقت النهاية يجب أن يكون بعد البداية'); return; }
+    DB.leaves.push({ id:uid(), eid:emp.id, type:'زمنية', from:tdate, to:tdate, days:0, reason:reason, status:'معلق', time:{ start:tstart, end:tend, hours:hours } });
+  } else {
+    var from = document.getElementById('nl-from').value;
+    var to   = document.getElementById('nl-to').value;
+    if (!from || !to) { toast('⚠️ أدخل تواريخ الإجازة'); return; }
+    if (from > to) { toast('⚠️ تاريخ النهاية يجب أن يكون بعد البداية'); return; }
+    var days = calcDays(from, to);
+    var deductFrom = type==='اعتيادية'?'annual':type==='مرضية'?'sick':type==='طارئة'?'emergency':null;
+    if (deductFrom && emp[deductFrom] < days) { toast('⚠️ رصيدك غير كافٍ ('+emp[deductFrom]+' أيام متبقية)'); return; }
+    DB.leaves.push({ id:uid(), eid:emp.id, type:type, from:from, to:to, days:days, reason:reason, status:'معلق', time:null });
+  }
+
+  save(); renderAll();
+  toast('✅ تم تقديم طلب الإجازة بنجاح');
+  clearNewLeave();
+}
+
+function clearNewLeave() {
+  document.getElementById('nl-reason').value = '';
+  document.getElementById('nl-type').value = 'اعتيادية';
+  updateLeaveInfo();
+}
+
+function cancelLeave(id) {
+  if (!confirm('هل تريد إلغاء هذا الطلب؟')) return;
+  DB.leaves = DB.leaves.filter(function(l){ return l.id!==id; });
+  save(); renderAll(); toast('تم إلغاء الطلب');
+}
+
+// ============================================================
+// APPROVALS
+// ============================================================
+function approveLeave(id) {
+  var l = DB.leaves.find(function(x){ return x.id===id; });
+  if (!l) return;
+  var emp = DB.employees.find(function(e){ return e.id===l.eid; });
+  if (emp) {
+    var map = { 'اعتيادية':'annual','مرضية':'sick','طارئة':'emergency','زمنية':'annual' };
+    var key = map[l.type];
+    if (key && l.days > 0) emp[key] = Math.max(0, emp[key] - l.days);
+    if (l.type==='زمنية' && l.time) {
+      var fractional = l.time.hours / 8;
+      emp.annual = Math.max(0, emp.annual - fractional);
+    }
+  }
+  l.status = 'موافق';
+  save(); renderAll(); toast('✅ تمت الموافقة على الطلب');
+}
+
+function rejectLeave(id) {
+  var l = DB.leaves.find(function(x){ return x.id===id; });
+  if (l) { l.status = 'مرفوض'; save(); renderAll(); toast('❌ تم رفض الطلب'); }
+}
+
+// ============================================================
+// EMPLOYEES
+// ============================================================
+function addEmployee() {
+  var name = document.getElementById('em-name').value.trim();
+  if (!name) { toast('⚠️ أدخل اسم الموظف'); return; }
+  DB.employees.push({
+    id: uid(),
+    name: name,
+    eid:  document.getElementById('em-id').value.trim() || ('EMP-'+String(DB.employees.length+1).padStart(3,'0')),
+    dept: document.getElementById('em-dept').value,
+    role: document.getElementById('em-role').value.trim() || 'موظف',
+    annual:    parseInt(document.getElementById('em-annual').value)||30,
+    sick:      parseInt(document.getElementById('em-sick').value)||30,
+    emergency: parseInt(document.getElementById('em-emrg').value)||10,
+    email:     document.getElementById('em-email').value.trim(),
+    hire:      document.getElementById('em-hire').value,
+  });
+  closeModal('m-emp');
+  ['em-name','em-id','em-role','em-email','em-hire'].forEach(function(id){ document.getElementById(id).value=''; });
+  save(); renderAll(); toast('✅ تم إضافة الموظف');
+}
+
+function delEmployee(id) {
+  if (!confirm('حذف هذا الموظف وكل بياناته؟')) return;
+  DB.employees = DB.employees.filter(function(e){ return e.id!==id; });
+  DB.leaves    = DB.leaves.filter(function(l){ return l.eid!==id; });
+  if (currentEmpId === id) currentEmpId = DB.employees.length ? DB.employees[0].id : null;
+  save(); renderAll(); toast('تم الحذف');
+}
+
+function switchEmployee(id) {
+  currentEmpId = id;
+  renderAll();
+  SP('dash', document.querySelector('.nav-item'));
+  toast('✅ تم التبديل إلى: '+DB.employees.find(function(e){return e.id===id;}).name);
+}
+
+function fillEmployeeSelects() {
+  var opts = DB.employees.map(function(e){ return '<option value="'+e.id+'">'+e.name+'</option>'; }).join('');
+  ['nl-emp','nl-sub'].forEach(function(id){
+    var el=document.getElementById(id); if(el){ el.innerHTML='<option value="">اختر...</option>'+opts; }
+  });
+  if (currentEmpId) {
+    var nlEmp = document.getElementById('nl-emp');
+    if (nlEmp) nlEmp.value = currentEmpId;
+  }
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function saveSettings() {
+  DB.settings.annual    = parseInt(document.getElementById('set-annual').value)||30;
+  DB.settings.sick      = parseInt(document.getElementById('set-sick').value)||30;
+  DB.settings.emergency = parseInt(document.getElementById('set-emergency').value)||10;
+  DB.settings.carryover = parseInt(document.getElementById('set-carry').value)||15;
+  save(); renderAll(); toast('✅ تم حفظ الإعدادات');
+}
+
+// ============================================================
+// DATA EXPORT/IMPORT
+// ============================================================
+function exportData() {
+  var blob = new Blob([JSON.stringify(DB, null, 2)], { type:'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'almustashar_leaves_backup.json';
+  a.click(); toast('✅ تم تصدير البيانات');
+}
+function importData(ev) {
+  var file = ev.target.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var parsed = JSON.parse(e.target.result);
+      DB = parsed; save(); renderAll();
+      toast('✅ تم استيراد البيانات بنجاح');
+    } catch(err) { toast('⚠️ ملف غير صالح'); }
+  };
+  reader.readAsText(file);
+}
+function clearAll() {
+  DB = { employees:[], leaves:[], settings:{ annual:30, sick:30, emergency:10, carryover:15 } };
+  save(); renderAll(); toast('تم مسح جميع البيانات');
+}
+
+// ============================================================
+// MODAL / NAV
+// ============================================================
+function SP(name, el) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('panel-'+name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name==='calendar') renderCalendar();
+  if (name==='reports')  renderReports();
+  if (name==='new-leave') { updateLeaveInfo(); fillEmployeeSelects(); }
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.mo').forEach(function(m){
+  m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ============================================================
+// HELPERS
+// ============================================================
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function typeBadge(t) {
+  var m = { 'اعتيادية':'b-annual','مرضية':'b-sick','طارئة':'b-emergency','زمنية':'b-pending','بدون راتب':'b-unpaid','أمومة':'b-approved' };
+  return '<span class="badge '+(m[t]||'b-annual')+'">'+t+'</span>';
+}
+function statusBadge(s) {
+  var m = { 'معلق':'b-pending','موافق':'b-approved','مرفوض':'b-rejected' };
+  return '<span class="badge '+(m[s]||'b-pending')+'">'+s+'</span>';
+}
+
+// ============================================================
+// START
+// ============================================================
+initApp();
+</script>
+</body>
+</html>
